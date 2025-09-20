@@ -1,0 +1,47 @@
+# Import Libraries
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+
+# -----------------------------
+# Step 1: Create a sample dataset
+# -----------------------------
+data = {
+    "CustomerID": range(1, 11),
+    "Age": [19, 21, 20, 23, 31, 45, 40, 51, 60, 48],
+    "AnnualIncome": [15, 16, 17, 18, 25, 40, 42, 55, 60, 52],
+    "SpendingScore": [39, 81, 6, 77, 40, 20, 65, 50, 30, 85]
+}
+
+df = pd.DataFrame(data)
+print("Sample Customer Data:\n", df)
+
+# -----------------------------
+# Step 2: Select Features
+# -----------------------------
+X = df[["AnnualIncome", "SpendingScore"]]
+
+# Standardize features (optional but useful for clustering)
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# -----------------------------
+# Step 3: Apply K-Means
+# -----------------------------
+kmeans = KMeans(n_clusters=3, random_state=42)
+df["Cluster"] = kmeans.fit_predict(X_scaled)
+
+print("\nClustered Data:\n", df)
+
+# -----------------------------
+# Step 4: Visualize Clusters
+# -----------------------------
+plt.figure(figsize=(8,6))
+plt.scatter(df["AnnualIncome"], df["SpendingScore"],
+            c=df["Cluster"], cmap="viridis", s=100, marker="o")
+plt.xlabel("Annual Income (k$)")
+plt.ylabel("Spending Score (1–100)")
+plt.title("Customer Segmentation using K-Means")
+plt.show()
